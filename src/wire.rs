@@ -257,6 +257,8 @@ pub enum QrisProvider {
     Gopay,
     /// A ShopeePay merchant account.
     Shopee,
+    /// A Merchant BCA account.
+    Bca,
     /// A simulated account: the sandbox's, or the test account of the live gateway's QRIS test mode,
     /// whose invoices answer `livemode: false`. Never on a live invoice.
     Simulated,
@@ -272,6 +274,7 @@ impl QrisProvider {
         match self {
             QrisProvider::Gopay => "gopay",
             QrisProvider::Shopee => "shopee",
+            QrisProvider::Bca => "bca",
             QrisProvider::Simulated => "simulated",
             QrisProvider::Unknown => "unknown",
         }
@@ -1799,6 +1802,7 @@ mod tests {
         for (word, provider) in [
             ("gopay", QrisProvider::Gopay),
             ("shopee", QrisProvider::Shopee),
+            ("bca", QrisProvider::Bca),
             ("simulated", QrisProvider::Simulated),
         ] {
             let json = format!("\"{word}\"");

@@ -9,6 +9,7 @@ Several QRIS accounts per subscription (gateway brief P2a-2b).
   `trial_ends_at`, `period_end`, `price_idr`, `entitled`, `ending`): each connected account's own plan,
   oldest first. A new invoice goes only to an account whose plan is `entitled`. Empty from an older
   gateway. A struct literal of `Subscription` needs the new field.
+- `wire`: `QrisProvider::Bca`, a Merchant BCA account (it read as `Unknown` before).
 - `vectors/`: the gateway's `subscription.json` with one account.
 
 The merchant API's host, payments a merchant links in its portal, and the seller's own Telegram
