@@ -16,7 +16,7 @@ use kenari_pay_sdk::wire::{
     CustomerDeposits, Deposit, DepositStatus, DepositsPage, ErrorBody, EventType, Family, Keys,
     MatchedBy, Networks, PoolFile, QrisCheck, QrisCheckPayment, QrisCheckVerdict, QrisInvoice,
     QrisInvoiceStatus, QrisInvoicesPage, QrisProvider, QrisTelegramStatus, QrisWatch, Subscription,
-    SubscriptionStatus, SweepsPage, UniqueCodeMode, WebhookEvent,
+    SubscriptionAccountStatus, SubscriptionStatus, SweepsPage, UniqueCodeMode, WebhookEvent,
 };
 use serde::{de::DeserializeOwned, Serialize};
 
@@ -1133,6 +1133,25 @@ fn the_subscription_example_decodes_round_trips_and_says_every_field() {
     // A period is 30 days, and the grace 7.
     assert_eq!(end - sub.current_period_start.unwrap(), 30 * 86_400);
     assert_eq!(sub.grace_ends_at, Some(end + 7 * 86_400));
+    // Each connected account's own plan.
+    assert_eq!(sub.accounts.len(), 1);
+    let account = &sub.accounts[0];
+    assert!(account.account_id.starts_with("qra_"));
+    assert_eq!(account.provider, QrisProvider::Gopay);
+    assert_eq!(account.status, SubscriptionAccountStatus::Active);
+    assert_eq!(account.status.as_str(), "active");
+    assert_eq!(account.period_end, Some(end));
+    assert!(account.entitled && !account.ending);
+    // A gateway older than `accounts` answers none, and the subscription still decodes.
+    let mut v: serde_json::Value = serde_json::from_str(SUBSCRIPTION).unwrap();
+    v.as_object_mut().unwrap().remove("accounts");
+    let older: Subscription = serde_json::from_value(v).unwrap();
+    assert!(older.accounts.is_empty());
+    // An account status this SDK does not know still decodes.
+    let mut v: serde_json::Value = serde_json::from_str(SUBSCRIPTION).unwrap();
+    v["accounts"][0]["status"] = "paused".into();
+    let later: Subscription = serde_json::from_value(v).unwrap();
+    assert_eq!(later.accounts[0].status, SubscriptionAccountStatus::Unknown);
     // A status this SDK does not know still decodes, and entitlement is what decides.
     let mut v: serde_json::Value = serde_json::from_str(SUBSCRIPTION).unwrap();
     v["status"] = "on_hold".into();

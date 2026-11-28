@@ -257,6 +257,8 @@ pub enum QrisProvider {
     Gopay,
     /// A ShopeePay merchant account.
     Shopee,
+    /// A Merchant BCA account.
+    Bca,
     /// A simulated account: the sandbox's, or the test account of the live gateway's QRIS test mode,
     /// whose invoices answer `livemode: false`. Never on a live invoice.
     Simulated,
@@ -272,6 +274,7 @@ impl QrisProvider {
         match self {
             QrisProvider::Gopay => "gopay",
             QrisProvider::Shopee => "shopee",
+            QrisProvider::Bca => "bca",
             QrisProvider::Simulated => "simulated",
             QrisProvider::Unknown => "unknown",
         }
@@ -1268,6 +1271,66 @@ pub struct Subscription {
     pub seq: i64,
     /// Whether this is the live gateway.
     pub livemode: bool,
+    /// The plan of each connected QRIS account that has not ended, oldest first. Each account has its
+    /// own trial, period and price, and a new invoice goes only to an account whose own plan is
+    /// `entitled`. The fields above are the merchant's best plan. Empty before the first account turns
+    /// active, and from a gateway older than this field.
+    #[serde(default)]
+    pub accounts: Vec<SubscriptionAccount>,
+}
+
+/// The status of one account's plan in [`Subscription::accounts`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SubscriptionAccountStatus {
+    /// The account's trial runs.
+    Trialing,
+    /// A paid period (or days given) runs.
+    Active,
+    /// The paid period ended and the grace runs: the account still takes new invoices until it ends.
+    PastDue,
+    /// Nothing runs: the account takes no new invoice until it is paid for.
+    Lapsed,
+    /// A status this SDK does not know. `entitled` is what decides.
+    #[serde(other)]
+    Unknown,
+}
+
+impl SubscriptionAccountStatus {
+    /// The name on the wire.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SubscriptionAccountStatus::Trialing => "trialing",
+            SubscriptionAccountStatus::Active => "active",
+            SubscriptionAccountStatus::PastDue => "past_due",
+            SubscriptionAccountStatus::Lapsed => "lapsed",
+            SubscriptionAccountStatus::Unknown => "unknown",
+        }
+    }
+}
+
+/// One connected QRIS account's plan in [`Subscription::accounts`]. Times are unix seconds, amounts
+/// whole rupiah.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SubscriptionAccount {
+    /// The QRIS account, `qra_...`.
+    pub account_id: String,
+    /// The kind of account.
+    pub provider: QrisProvider,
+    /// The account's own plan, for display.
+    pub status: SubscriptionAccountStatus,
+    /// When the account's trial ends, `None` when it had none.
+    #[serde(default)]
+    pub trial_ends_at: Option<i64>,
+    /// The end of the account's paid period, `None` before a payment ran it on.
+    #[serde(default)]
+    pub period_end: Option<i64>,
+    /// The account's monthly price.
+    pub price_idr: i64,
+    /// Whether a new invoice can go to this account now.
+    pub entitled: bool,
+    /// The account was turned off, or the subscription cancelled: its plan runs to its end, then ends.
+    pub ending: bool,
 }
 
 /// A webhook event, after [`crate::webhook::verify`] has checked its signature.
@@ -1739,6 +1802,7 @@ mod tests {
         for (word, provider) in [
             ("gopay", QrisProvider::Gopay),
             ("shopee", QrisProvider::Shopee),
+            ("bca", QrisProvider::Bca),
             ("simulated", QrisProvider::Simulated),
         ] {
             let json = format!("\"{word}\"");
