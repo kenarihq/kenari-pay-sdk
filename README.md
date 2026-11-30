@@ -78,15 +78,21 @@ every forwarder address.
 
 On live, `Trust::new().live_forwarders()` accepts Base and Polygon with the factories this release
 pins (`pins::LIVE`), so the payout wallet is all you add. `api::origin_of_key` answers the origin
-and the mode of a `kp_live_` or `kp_test_` key:
+and the mode of a `kp_live_` or `kp_test_` key. It reads every `kp_test_` key as the sandbox's: a
+QRIS test mode key from the live portal calls `https://pay-api.kenari.id`, so pass that origin
+yourself for it.
 
 ```rust
 use kenari_pay_sdk::address::Trust;
 use kenari_pay_sdk::api::{origin_of_key, Api};
 use kenari_pay_sdk::wire::Family;
 
+/// None for any key but a `kp_live_` one, so a process meant for live never runs on the sandbox.
 fn live(api_key: &str, payout: &str) -> Option<(Api, Trust)> {
-    let (origin, _livemode) = origin_of_key(api_key)?;
+    let (origin, livemode) = origin_of_key(api_key)?;
+    if !livemode {
+        return None;
+    }
     let api = Api::new(origin, api_key).ok()?;
     let trust = Trust::new().live_forwarders().payouts(Family::Evm, [payout]).ok()?;
     Some((api, trust))

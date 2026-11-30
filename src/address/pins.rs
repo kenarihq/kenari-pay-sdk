@@ -41,7 +41,9 @@ pub const BASE: ForwarderPin = ForwarderPin {
 };
 
 /// Polygon PoS (chain id 137), the live gateway's `polygon`: the same factory and implementation as
-/// [`BASE`], deployed from the same gas key at the same nonce.
+/// [`BASE`]. The factory is created through the deterministic deployment proxy, so its address is
+/// bound to its code and constructor arguments, and its `addressOf` here gave the same address as on
+/// Base on 2026-11-30.
 pub const POLYGON: ForwarderPin = BASE;
 
 /// Every chain of the live gateway that makes forwarder addresses, by its chain id, with its pin.
