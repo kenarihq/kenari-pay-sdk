@@ -74,8 +74,24 @@ fn trust() -> Result<Trust, kenari_pay_sdk::address::TrustError> {
 ```
 
 Build it once at start up and do not start when it returns an error. A chain with no pin refuses
-every forwarder address, so on live, until the mainnet factory is pinned, you stay on pool
-addresses.
+every forwarder address.
+
+On live, `Trust::new().live_forwarders()` accepts Base and Polygon with the factories this release
+pins (`pins::LIVE`), so the payout wallet is all you add. `api::origin_of_key` answers the origin
+and the mode of a `kp_live_` or `kp_test_` key:
+
+```rust
+use kenari_pay_sdk::address::Trust;
+use kenari_pay_sdk::api::{origin_of_key, Api};
+use kenari_pay_sdk::wire::Family;
+
+fn live(api_key: &str, payout: &str) -> Option<(Api, Trust)> {
+    let (origin, _livemode) = origin_of_key(api_key)?;
+    let api = Api::new(origin, api_key).ok()?;
+    let trust = Trust::new().live_forwarders().payouts(Family::Evm, [payout]).ok()?;
+    Some((api, trust))
+}
+```
 
 ### 3. Allocate an address, verify it, then show it
 
