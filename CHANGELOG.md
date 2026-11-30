@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+The live forwarder pins, so a live merchant sets its payout wallet and nothing else.
+
+- `address::pins::BASE` and `POLYGON`, the live factory and implementation (the same pair on both),
+  and `pins::LIVE`, every live chain with its pin. A test holds them to an address the factories'
+  own `addressOf` answered on Base and Polygon on 2026-11-30 (recorded, the test reads no chain).
+- `Trust::live_forwarders`: the live EVM chains and their pins in one call.
+- `api::LIVE_ORIGIN` (`https://pay-api.kenari.id`), `api::SANDBOX_ORIGIN` and `api::origin_of_key`,
+  the origin and the mode of a `kp_live_` or `kp_test_` key. A QRIS test mode key of the live portal
+  is `kp_test_` too and calls `LIVE_ORIGIN`: pass that origin for it.
+
 Several QRIS accounts per subscription (gateway brief P2a-2b).
 
 - `wire`: `Subscription::accounts`, a `Vec<SubscriptionAccount>` (`account_id`, `provider`, `status`

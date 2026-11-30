@@ -255,6 +255,26 @@ fn checked_base(base_url: &str) -> Result<String, ApiError> {
     }
 }
 
+/// The live gateway's merchant API.
+pub const LIVE_ORIGIN: &str = "https://pay-api.kenari.id";
+/// The sandbox gateway, its merchant API included.
+pub const SANDBOX_ORIGIN: &str = "https://pay-sandbox.kenari.id";
+
+/// The origin a merchant key calls and whether it is live, read from the key's prefix:
+/// `kp_live_` is [`LIVE_ORIGIN`] and live, `kp_test_` is [`SANDBOX_ORIGIN`] and not live. None for
+/// any other key. A `kp_test_` key can also be a QRIS test mode key of the live gateway, which calls
+/// [`LIVE_ORIGIN`]: this answers the sandbox for it, so pass the origin yourself for that key.
+pub fn origin_of_key(api_key: &str) -> Option<(&'static str, bool)> {
+    let key = api_key.trim();
+    if key.starts_with("kp_live_") {
+        Some((LIVE_ORIGIN, true))
+    } else if key.starts_with("kp_test_") {
+        Some((SANDBOX_ORIGIN, false))
+    } else {
+        None
+    }
+}
+
 impl Api {
     /// An API for `base_url` (`https://pay-api.kenari.id` live, the merchant API's host, or
     /// `https://pay-sandbox.kenari.id` sandbox) and the merchant's key (`kp_live_...`, or
@@ -594,6 +614,15 @@ impl Api {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The key decides where the bearer key is sent: a wrong origin would send it to the other
+    /// gateway.
+    #[test]
+    fn a_key_names_its_origin_and_its_mode() {
+        assert_eq!(origin_of_key(" kp_live_abc "), Some((LIVE_ORIGIN, true)));
+        assert_eq!(origin_of_key("kp_test_abc"), Some((SANDBOX_ORIGIN, false)));
+        assert_eq!(origin_of_key("sk_live_abc"), None);
+    }
 
     #[test]
     fn path_segment_encoding_keeps_one_segment() {

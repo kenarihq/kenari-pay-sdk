@@ -243,6 +243,16 @@ impl Trust {
         self
     }
 
+    /// Accept forwarder addresses on every EVM chain of the live gateway, each pinned to the
+    /// factory this release holds ([`pins::LIVE`]): the chains and pins a live merchant would
+    /// otherwise list itself. The payout wallets stay the merchant's own to set.
+    pub fn live_forwarders(mut self) -> Trust {
+        for (chain, pin) in pins::LIVE {
+            self = self.chains(Family::Evm, [chain]).pin(chain, pin);
+        }
+        self
+    }
+
     /// Pin the factory and the implementation of a chain.
     pub fn pin(mut self, chain: impl Into<String>, pin: ForwarderPin) -> Trust {
         self.forwarder_pins.insert(chain.into(), pin);

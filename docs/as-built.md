@@ -179,8 +179,14 @@ and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`, all green. 
   signatures of kenari's `sig.rs`, hex in and `bool` out, with its guards (the address is
   canonicalized first, white space around the hex is ignored, any malformed input is `false`).
 - `pins::BASE_SEPOLIA` is the factory `0x7bd6793b424c8e01dd7dce50364db20a9587db54` and the
-  implementation `0x7539fadbe11298643551a501358b138e01efe3f0`. There is no `pins::BASE`, since
-  the mainnet factory does not exist yet.
+  implementation `0x7539fadbe11298643551a501358b138e01efe3f0`.
+- `pins::BASE` and `pins::POLYGON` are one pair, the live factory
+  `0x23336429800b2ae76a6af54515f0a626b58b00b8` and implementation
+  `0x251d6ba16d22a6cf4173c959da3affa387ecb61f`, at the same address on both chains. `pins::LIVE` lists
+  them by chain id and `Trust::live_forwarders` takes them all. Their test holds them to an
+  `addressOf` read on chain on 2026-11-30.
+- `api::origin_of_key` reads the origin and the mode from a key's prefix. A `kp_test_` key is the
+  sandbox there, though the live gateway's QRIS test mode also issues one.
 
 ## webhook
 
