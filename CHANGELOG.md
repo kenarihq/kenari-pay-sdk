@@ -6,6 +6,9 @@
   `ClientError::is_qris_account_missing`: the gateway's `409 qris_account_missing`, a new live QRIS
   invoice while the merchant has no QRIS account connected. `vectors/`: the gateway's
   `error_qris_account_missing.json`.
+- `Subscription::trial_held` and `SubscriptionAccount::trial_held`: a trial granted at the connect
+  that waits for the account's first live invoice, its dates `None` until then. `false` from an
+  older gateway. `vectors/subscription.json` carries both.
 
 The live forwarder pins, so a live merchant sets its payout wallet and nothing else.
 

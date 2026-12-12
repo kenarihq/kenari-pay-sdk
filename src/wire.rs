@@ -1267,6 +1267,11 @@ pub struct Subscription {
     /// Whether the gateway accepts a new invoice now. `false` means `POST /v1/qris/invoices` with a
     /// new reference answers `402 subscription_inactive`.
     pub entitled: bool,
+    /// The best plan's trial was granted at the connect and waits for the account's first live
+    /// invoice: no day counts until then, and the dates above are `None`. `false` from a gateway
+    /// older than this field.
+    #[serde(default)]
+    pub trial_held: bool,
     /// Raised by every change. The events carry it.
     pub seq: i64,
     /// Whether this is the live gateway.
@@ -1331,6 +1336,10 @@ pub struct SubscriptionAccount {
     pub entitled: bool,
     /// The account was turned off, or the subscription cancelled: its plan runs to its end, then ends.
     pub ending: bool,
+    /// The account's trial waits for its first live invoice: no day counts until then, and its dates
+    /// are `None`. `false` from a gateway older than this field.
+    #[serde(default)]
+    pub trial_held: bool,
 }
 
 /// A webhook event, after [`crate::webhook::verify`] has checked its signature.
