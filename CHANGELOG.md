@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `api::QRIS_ACCOUNT_MISSING`, `ApiError::is_qris_account_missing` and
+  `ClientError::is_qris_account_missing`: the gateway's `409 qris_account_missing`, a new live QRIS
+  invoice while the merchant has no QRIS account connected. `vectors/`: the gateway's
+  `error_qris_account_missing.json`.
+
 The live forwarder pins, so a live merchant sets its payout wallet and nothing else.
 
 - `address::pins::BASE` and `POLYGON`, the live factory and implementation (the same pair on both),
