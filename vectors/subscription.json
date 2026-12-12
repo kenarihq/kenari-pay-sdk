@@ -7,6 +7,7 @@
   "current_period_end": 1795592000,
   "grace_ends_at": 1796196800,
   "entitled": true,
+  "trial_held": false,
   "seq": 4,
   "livemode": true,
   "accounts": [
@@ -18,7 +19,8 @@
       "period_end": 1795592000,
       "price_idr": 199000,
       "entitled": true,
-      "ending": false
+      "ending": false,
+      "trial_held": false
     }
   ]
 }
