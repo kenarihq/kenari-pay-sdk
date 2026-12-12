@@ -122,6 +122,10 @@ pub enum ApiError {
 /// subscription does not entitle it now. See [`Api::subscription`].
 pub const SUBSCRIPTION_INACTIVE: &str = "subscription_inactive";
 
+/// The `error.code` of the `409` a new live QRIS invoice gets while the merchant has no QRIS account
+/// connected (GoPay Merchant or Merchant BCA, in the portal).
+pub const QRIS_ACCOUNT_MISSING: &str = "qris_account_missing";
+
 impl ApiError {
     /// Whether this is the gateway's `402 subscription_inactive`: a new QRIS invoice refused because
     /// the merchant's Kenari Pay subscription is not active. The same reference again still answers
@@ -131,6 +135,17 @@ impl ApiError {
         matches!(
             self,
             ApiError::Status { code: 402, error_code: Some(c) } if c == SUBSCRIPTION_INACTIVE
+        )
+    }
+
+    /// Whether this is the gateway's `409 qris_account_missing`: a new live QRIS invoice refused
+    /// because the merchant has no QRIS account connected. The same reference again still answers
+    /// the invoice already made. Ask the merchant's owner to connect GoPay Merchant or Merchant BCA
+    /// in the portal. A test key never gets it.
+    pub fn is_qris_account_missing(&self) -> bool {
+        matches!(
+            self,
+            ApiError::Status { code: 409, error_code: Some(c) } if c == QRIS_ACCOUNT_MISSING
         )
     }
 }
@@ -428,7 +443,9 @@ impl Api {
     ///
     /// The refusals to expect: `403 forbidden` when QRIS is not enabled for the merchant, `402
     /// subscription_inactive` for a new reference when the merchant's Kenari Pay subscription does
-    /// not entitle it now ([`ApiError::is_subscription_inactive`], see [`Api::subscription`]), `503
+    /// not entitle it now ([`ApiError::is_subscription_inactive`], see [`Api::subscription`]), `409
+    /// qris_account_missing` for a new live reference while the merchant has no QRIS account
+    /// connected ([`ApiError::is_qris_account_missing`]), `503
     /// unavailable` when the gateway cannot watch for the payment right now or every unique code
     /// of the amount is taken (try again in a minute), and `429 rate_limited` above the daily cap,
     /// with `Retry-After`. Show the customer another way to pay, never the gateway's message.

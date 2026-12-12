@@ -73,6 +73,12 @@ impl ClientError {
     pub fn is_subscription_inactive(&self) -> bool {
         matches!(self, ClientError::Api(e) if e.is_subscription_inactive())
     }
+
+    /// Whether the gateway answered `409 qris_account_missing`
+    /// ([`ApiError::is_qris_account_missing`]).
+    pub fn is_qris_account_missing(&self) -> bool {
+        matches!(self, ClientError::Api(e) if e.is_qris_account_missing())
+    }
 }
 
 impl From<ApiError> for ClientError {

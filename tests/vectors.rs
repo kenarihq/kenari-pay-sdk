@@ -32,6 +32,7 @@ const DEPOSITS_PAGE: &str = include_str!("../vectors/deposits_page.json");
 const ERROR: &str = include_str!("../vectors/error_pool_exhausted.json");
 const ERROR_ALIPAY: &str = include_str!("../vectors/error_alipay_unavailable.json");
 const ERROR_QRIS: &str = include_str!("../vectors/error_qris_unavailable.json");
+const ERROR_QRIS_ACCOUNT: &str = include_str!("../vectors/error_qris_account_missing.json");
 const ERROR_SUBSCRIPTION: &str = include_str!("../vectors/error_subscription_inactive.json");
 const KEYS: &str = include_str!("../vectors/keys_list.json");
 const NETWORKS: &str = include_str!("../vectors/networks.json");
@@ -79,6 +80,7 @@ fn the_vectors_directory_is_the_contract_files_and_the_forwarder_vectors() {
         "deposits_page.json",
         "error_alipay_unavailable.json",
         "error_pool_exhausted.json",
+        "error_qris_account_missing.json",
         "error_qris_unavailable.json",
         "error_subscription_inactive.json",
         "keys_list.json",
@@ -1194,6 +1196,24 @@ fn the_subscription_inactive_example_is_a_402_the_sdk_names() {
     assert!(!Api::decode::<QrisInvoice>(402, ERROR_QRIS.as_bytes())
         .unwrap_err()
         .is_subscription_inactive());
+}
+
+#[test]
+fn the_qris_account_missing_example_is_a_409_the_sdk_names() {
+    let body: ErrorBody = round_trip("error_qris_account_missing.json", ERROR_QRIS_ACCOUNT);
+    assert_eq!(
+        kenari_pay_sdk::api::QRIS_ACCOUNT_MISSING,
+        body.error.code.as_str()
+    );
+    let error = Api::decode::<QrisInvoice>(409, ERROR_QRIS_ACCOUNT.as_bytes()).unwrap_err();
+    assert!(error.is_qris_account_missing());
+    assert!(!error.is_subscription_inactive());
+    // The same code on another status is not it.
+    assert!(
+        !Api::decode::<QrisInvoice>(402, ERROR_QRIS_ACCOUNT.as_bytes())
+            .unwrap_err()
+            .is_qris_account_missing()
+    );
 }
 
 #[test]

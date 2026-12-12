@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "qris_account_missing",
+    "message": "No QRIS account is connected. Connect GoPay Merchant or Merchant BCA in the portal."
+  }
+}
