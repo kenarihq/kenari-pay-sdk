@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `CreateQrisInvoice::expires_in`: how long a new QRIS invoice is open, 300 to 3600 seconds, the
+  gateway's 15 minutes when `None`. A struct literal of `CreateQrisInvoice` needs the new field
+  (`..CreateQrisInvoice::new(..)` does not).
 - `api::QRIS_ACCOUNT_MISSING`, `ApiError::is_qris_account_missing` and
   `ClientError::is_qris_account_missing`: the gateway's `409 qris_account_missing`, a new live QRIS
   invoice while the merchant has no QRIS account connected. `vectors/`: the gateway's

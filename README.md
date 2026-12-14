@@ -255,6 +255,8 @@ of an amount is told apart, and marks the invoice paid when exactly that amount 
 `unique_code_mode: Some(UniqueCodeMode::Subtract)` the code is taken off your amount instead, so the
 customer never pays more than you showed: take the code from your own fee, and ask a
 `max_unique_code` no larger than that fee. `QrisInvoice::unique_code_mode` says which one the invoice used.
+An invoice is open 15 minutes unless you ask `expires_in` (300 to 3600 seconds), and a payment up to
+an hour after `expires_at` still pays it.
 
 ```rust
 use kenari_pay_sdk::api::{Api, ApiError, HttpRequest};

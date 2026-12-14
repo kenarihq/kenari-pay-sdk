@@ -166,6 +166,16 @@ fn a_write_is_a_post_with_a_json_body_and_its_content_type() {
     assert_eq!(body["max_unique_code"], 99);
     assert!(body.get("provider").is_none());
     assert!(body.get("unique_code_mode").is_none());
+    assert!(body.get("expires_in").is_none());
+    // An asked life goes out in seconds and reads back.
+    let hour = CreateQrisInvoice {
+        expires_in: Some(3600),
+        ..CreateQrisInvoice::new("pay_1", "usr_1", 50_350)
+    };
+    let body = body_json(&api().create_qris_invoice(&hour));
+    assert_eq!(body["expires_in"], 3600);
+    let read: CreateQrisInvoice = serde_json::from_value(body).unwrap();
+    assert_eq!(read, hour);
     // The code mode goes out in lowercase when set.
     for (mode, word) in [
         (UniqueCodeMode::Add, "add"),

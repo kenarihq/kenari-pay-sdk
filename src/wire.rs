@@ -614,6 +614,12 @@ pub struct CreateQrisInvoice {
     /// of the body, which the gateway reads as `Add`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unique_code_mode: Option<UniqueCodeMode>,
+    /// How long the invoice is open, in seconds, 300 to 3600: `expires_at` is `created_at` plus
+    /// this, and the late grace runs from `expires_at` as always. `None` leaves it out of the body,
+    /// which the gateway reads as its default, 15 minutes. A payment late in a long invoice is seen
+    /// within a minute or two rather than seconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_in: Option<u32>,
     /// The kind of QRIS account to collect with. `None` leaves it out of the body, and the gateway
     /// picks the merchant's usable account of the lowest priority.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -627,8 +633,8 @@ pub struct CreateQrisInvoice {
 }
 
 impl CreateQrisInvoice {
-    /// The request for `amount_idr` with no `max_unique_code`, no `unique_code_mode`, no `provider`
-    /// and no `telegram`, so the gateway's defaults apply.
+    /// The request for `amount_idr` with no `max_unique_code`, no `unique_code_mode`, no
+    /// `expires_in`, no `provider` and no `telegram`, so the gateway's defaults apply.
     pub fn new(reference: &str, customer_ref: &str, amount_idr: i64) -> CreateQrisInvoice {
         CreateQrisInvoice {
             reference: reference.to_string(),
@@ -636,6 +642,7 @@ impl CreateQrisInvoice {
             amount_idr,
             max_unique_code: None,
             unique_code_mode: None,
+            expires_in: None,
             provider: None,
             telegram: None,
         }
