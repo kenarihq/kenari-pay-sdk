@@ -590,6 +590,30 @@ impl UniqueCodeMode {
     }
 }
 
+/// How the gateway chooses a QRIS invoice's unique code among the free codes from
+/// `min_unique_code` to `max_unique_code`. Past that range it takes the smallest free code either
+/// way.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum UniqueCodePick {
+    /// The smallest free code. The gateway's default.
+    #[default]
+    Smallest,
+    /// A free code at random, each with the same chance, so the codes spread over the range
+    /// instead of starting at its floor.
+    Random,
+}
+
+impl UniqueCodePick {
+    /// The name on the wire.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            UniqueCodePick::Smallest => "smallest",
+            UniqueCodePick::Random => "random",
+        }
+    }
+}
+
 /// The body of `POST /v1/qris/invoices`: ask for a QRIS invoice.
 ///
 /// The same `reference` again returns the invoice made the first time, whatever the rest of the
@@ -620,6 +644,10 @@ pub struct CreateQrisInvoice {
     /// of the body, which the gateway reads as `Add`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unique_code_mode: Option<UniqueCodeMode>,
+    /// The smallest free code of `min_unique_code` to `max_unique_code`, or with `Random` one of
+    /// them at random. `None` leaves it out of the body, which the gateway reads as `Smallest`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unique_code_pick: Option<UniqueCodePick>,
     /// How long the invoice is open, in seconds, 300 to 3600: `expires_at` is `created_at` plus
     /// this, and the late grace runs from `expires_at` as always. `None` leaves it out of the body,
     /// which the gateway reads as its default, 15 minutes. A payment late in a long invoice is seen
@@ -640,8 +668,8 @@ pub struct CreateQrisInvoice {
 
 impl CreateQrisInvoice {
     /// The request for `amount_idr` with no `max_unique_code`, no `min_unique_code`, no
-    /// `unique_code_mode`, no `expires_in`, no `provider` and no `telegram`, so the gateway's
-    /// defaults apply.
+    /// `unique_code_mode`, no `unique_code_pick`, no `expires_in`, no `provider` and no `telegram`,
+    /// so the gateway's defaults apply.
     pub fn new(reference: &str, customer_ref: &str, amount_idr: i64) -> CreateQrisInvoice {
         CreateQrisInvoice {
             reference: reference.to_string(),
@@ -650,6 +678,7 @@ impl CreateQrisInvoice {
             max_unique_code: None,
             min_unique_code: None,
             unique_code_mode: None,
+            unique_code_pick: None,
             expires_in: None,
             provider: None,
             telegram: None,

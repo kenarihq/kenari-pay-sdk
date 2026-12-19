@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `wire::UniqueCodePick` (`smallest`, `random`) and `CreateQrisInvoice::unique_code_pick`: how the
+  gateway chooses a new QRIS invoice's unique code within `min_unique_code` to `max_unique_code`,
+  the smallest free one (the gateway's default when `None`) or one at random. A struct literal of
+  `CreateQrisInvoice` needs the new field (`..CreateQrisInvoice::new(..)` does not).
 - `CreateQrisInvoice::min_unique_code`: the smallest unique code a new QRIS invoice takes, 0 to 999
   and not above `max_unique_code`, the gateway's 1 when `None`. No code under it is taken, the
   fallbacks included. A struct literal of `CreateQrisInvoice` needs the new field

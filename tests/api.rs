@@ -6,7 +6,7 @@ use kenari_pay_sdk::wire::{
     CreateAlipayInvoice, CreateQrisInvoice, CustomerDeposits, Deposit, DepositsPage, Family, Key,
     Keys, Networks, PoolFile, PoolImported, QrisCheck, QrisCheckVerdict, QrisInvoice,
     QrisInvoicesPage, QrisProvider, QrisTelegramSend, QrisWatch, SweepsPage, TelegramLang,
-    UniqueCodeMode,
+    UniqueCodeMode, UniqueCodePick,
 };
 
 const KEY: &str = "kp_test_SECRETKEYSECRETKEYSECRETKEYSECRETKEYSECRETK";
@@ -168,6 +168,7 @@ fn a_write_is_a_post_with_a_json_body_and_its_content_type() {
     assert!(body.get("unique_code_mode").is_none());
     assert!(body.get("expires_in").is_none());
     assert!(body.get("min_unique_code").is_none());
+    assert!(body.get("unique_code_pick").is_none());
     // An asked floor goes out and reads back.
     let floor = CreateQrisInvoice {
         min_unique_code: Some(100),
@@ -178,6 +179,20 @@ fn a_write_is_a_post_with_a_json_body_and_its_content_type() {
     assert_eq!(body["min_unique_code"], 100);
     let read: CreateQrisInvoice = serde_json::from_value(body).unwrap();
     assert_eq!(read, floor);
+    // An asked pick goes out in the gateway's words and reads back.
+    for (pick, word) in [
+        (UniqueCodePick::Smallest, "smallest"),
+        (UniqueCodePick::Random, "random"),
+    ] {
+        let invoice = CreateQrisInvoice {
+            unique_code_pick: Some(pick),
+            ..floor.clone()
+        };
+        let body = body_json(&api().create_qris_invoice(&invoice));
+        assert_eq!(body["unique_code_pick"], word);
+        let read: CreateQrisInvoice = serde_json::from_value(body).unwrap();
+        assert_eq!(read, invoice);
+    }
     // An asked life goes out in seconds and reads back.
     let hour = CreateQrisInvoice {
         expires_in: Some(3600),
