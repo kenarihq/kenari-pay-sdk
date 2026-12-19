@@ -236,7 +236,7 @@ Where the two differ the contract files win:
   before the mode still decodes. A mode word the SDK does not know fails to decode (no `Unknown`
   variant), since the enum is also what a request sends.
 - `CreateQrisInvoice::new(reference, customer_ref, amount_idr)` leaves `max_unique_code`,
-  `min_unique_code`, `unique_code_mode`, `expires_in`, `provider` and `telegram` as `None`, which are then left out of the body so the gateway's defaults apply.
+  `min_unique_code`, `unique_code_mode`, `unique_code_pick`, `expires_in`, `provider` and `telegram` as `None`, which are then left out of the body so the gateway's defaults apply.
 - `WebhookEvent` gained `qris_invoice: Option<QrisInvoiceRef>` beside `deposit`, rather than one
   enum for `data`, so code that reads `event.deposit` keeps working. It now has a hand written
   `Serialize` (one `data` from whichever is set) instead of the derive.
