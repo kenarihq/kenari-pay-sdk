@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `CreateQrisInvoice::min_unique_code`: the smallest unique code a new QRIS invoice takes, 0 to 999
+  and not above `max_unique_code`, the gateway's 1 when `None`. No code under it is taken, the
+  fallbacks included. A struct literal of `CreateQrisInvoice` needs the new field
+  (`..CreateQrisInvoice::new(..)` does not).
 - `CreateQrisInvoice::expires_in`: how long a new QRIS invoice is open, 300 to 3600 seconds, the
   gateway's 15 minutes when `None`. A struct literal of `CreateQrisInvoice` needs the new field
   (`..CreateQrisInvoice::new(..)` does not).

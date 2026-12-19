@@ -608,6 +608,12 @@ pub struct CreateQrisInvoice {
     /// the body, which the gateway reads as 999.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_unique_code: Option<u16>,
+    /// The smallest unique code wanted, 0 to 999 and not above `max_unique_code` (the gateway
+    /// answers 400 otherwise). The gateway's search for the smallest free code starts here instead
+    /// of at 1, and no code under it is ever taken, the fallbacks included. `None` leaves it out of
+    /// the body, which the gateway reads as 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_unique_code: Option<u16>,
     /// Add the code to `amount_idr` or take it off. With `Subtract` the code is the smallest free
     /// one up to `max_unique_code` taken off the amount, and when every one is held the gateway
     /// falls back to adding a code of 1 to 999 (the invoice then says `Add`). `None` leaves it out
@@ -633,14 +639,16 @@ pub struct CreateQrisInvoice {
 }
 
 impl CreateQrisInvoice {
-    /// The request for `amount_idr` with no `max_unique_code`, no `unique_code_mode`, no
-    /// `expires_in`, no `provider` and no `telegram`, so the gateway's defaults apply.
+    /// The request for `amount_idr` with no `max_unique_code`, no `min_unique_code`, no
+    /// `unique_code_mode`, no `expires_in`, no `provider` and no `telegram`, so the gateway's
+    /// defaults apply.
     pub fn new(reference: &str, customer_ref: &str, amount_idr: i64) -> CreateQrisInvoice {
         CreateQrisInvoice {
             reference: reference.to_string(),
             customer_ref: customer_ref.to_string(),
             amount_idr,
             max_unique_code: None,
+            min_unique_code: None,
             unique_code_mode: None,
             expires_in: None,
             provider: None,

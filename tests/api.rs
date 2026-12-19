@@ -167,6 +167,17 @@ fn a_write_is_a_post_with_a_json_body_and_its_content_type() {
     assert!(body.get("provider").is_none());
     assert!(body.get("unique_code_mode").is_none());
     assert!(body.get("expires_in").is_none());
+    assert!(body.get("min_unique_code").is_none());
+    // An asked floor goes out and reads back.
+    let floor = CreateQrisInvoice {
+        min_unique_code: Some(100),
+        max_unique_code: Some(500),
+        ..CreateQrisInvoice::new("pay_1", "usr_1", 50_000)
+    };
+    let body = body_json(&api().create_qris_invoice(&floor));
+    assert_eq!(body["min_unique_code"], 100);
+    let read: CreateQrisInvoice = serde_json::from_value(body).unwrap();
+    assert_eq!(read, floor);
     // An asked life goes out in seconds and reads back.
     let hour = CreateQrisInvoice {
         expires_in: Some(3600),
