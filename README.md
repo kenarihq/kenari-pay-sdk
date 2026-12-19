@@ -255,6 +255,9 @@ of an amount is told apart, and marks the invoice paid when exactly that amount 
 `unique_code_mode: Some(UniqueCodeMode::Subtract)` the code is taken off your amount instead, so the
 customer never pays more than you showed: take the code from your own fee, and ask a
 `max_unique_code` no larger than that fee. `QrisInvoice::unique_code_mode` says which one the invoice used.
+`min_unique_code` sets the smallest code taken (1 when left out): with `Some(100)` and a
+`max_unique_code` of `Some(500)` the gateway takes the smallest free code from 100, past 500 only
+when every one up to it is held, and never under 100.
 An invoice is open 15 minutes unless you ask `expires_in` (300 to 3600 seconds), and a payment up to
 an hour after `expires_at` still pays it.
 
